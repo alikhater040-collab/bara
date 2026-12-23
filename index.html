@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MZZTY </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070b;
+      --card: rgba(18, 19, 30, 0.88);
+      --pink: #ff2a85;
+      --blue: #00d2ff;
+      --text: #f5f7ff;
+      --muted: #a6aec7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Cairo", sans-serif;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(255, 42, 133, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(0, 210, 255, 0.20), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 6, 11, 0.96);
+      backdrop-filter: blur(12px);
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      box-shadow: 0 0 35px rgba(255, 42, 133, 0.18), 0 0 35px rgba(0, 210, 255, 0.14);
+      border-radius: 24px;
+      padding: 30px 24px;
+      text-align: center;
+    }
+
+    .lock-box h1 {
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--pink), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lock-box p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    .lock-box input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 210, 255, 0.4);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .lock-box input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 14px rgba(255, 42, 133, 0.35);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      background: linear-gradient(135deg, var(--pink), var(--blue));
+      box-shadow: 0 8px 25px rgba(255, 42, 133, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .error-msg {
+      color: #ff6b9d;
+      font-size: 0.9rem;
+      min-height: 22px;
+      margin-top: 8px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 36px 18px 70px;
+      position: relative;
+      z-index: 2;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    header h1 {
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--pink), #fff, var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 25px rgba(255, 42, 133, 0.25);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 24px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .counter-title {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 210, 255, 0.28);
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+
+    .time-box strong {
+      display: block;
+      font-size: 1.5rem;
+      color: var(--blue);
+    }
+
+    .time-box span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .heart-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 12px;
+    }
+
+    .neon-heart {
+      position: relative;
+      width: 190px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    .neon-heart::before,
+    .neon-heart::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 95px;
+      height: 150px;
+      border-radius: 95px 95px 0 0;
+      background: linear-gradient(180deg, var(--pink), rgba(0, 210, 255, 0.72));
+      box-shadow: 0 0 28px rgba(255, 42, 133, 0.55);
+    }
+
+    .neon-heart::before {
+      left: 95px;
+      transform: rotate(-45deg);
+      transform-origin: 0 100%;
+    }
+
+    .neon-heart::after {
+      left: 0;
+      transform: rotate(45deg);
+      transform-origin: 100% 100%;
+    }
+
+    .heart-names {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      text-align: center;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+      transform: translateY(-8px);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .message {
+      line-height: 2.05;
+      font-size: 1.05rem;
+      color: #eef2ff;
+      white-space: pre-line;
+    }
+
+    .songs h2 {
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+      color: var(--pink);
+    }
+
+    .song-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .song-link {
+      display: block;
+      text-decoration: none;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 42, 133, 0.32);
+      text-align: center;
+      font-weight: 700;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .song-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue);
+    }
+
+    .floating-heart {
+      position: fixed;
+      bottom: -30px;
+      z-index: 1;
+      pointer-events: none;
+      animation: floatUp 4.2s linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0.95; }
+      100% { transform: translateY(-110vh) scale(1.35); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-box">
+      <h1>نورعينييي براء</h1>
+      <p>اكتبي الباسورد عشان تفتحي الصفحة</p>
+      <input type="password" id="passwordInput" placeholder="اكتبي الباسورد هنا..." autocomplete="off" />
+      <button class="btn" id="unlockBtn">افتحي الصفحة</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+  </div>
+
+  <main class="container" id="mainContent" style="display: none;">
+    <header>
+      <h1>نورعينييي براء</h1>
+    </header>
+
+    <section class="card">
+      <div class="counter-title">بداية حكايتنا: 11 ديسمبر 2026</div>
+      <div class="counter-grid">
+        <div class="time-box"><strong id="days">0</strong><span>يوم</span></div>
+        <div class="time-box"><strong id="hours">0</strong><span>ساعة</span></div>
+        <div class="time-box"><strong id="minutes">0</strong><span>دقيقة</span></div>
+        <div class="time-box"><strong id="seconds">0</strong><span>ثانية</span></div>
+      </div>
+    </section>
+
+    <section class="card heart-section">
+      <div class="neon-heart">
+        <div class="heart-names">علي ❤️ براء</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="message">براء اسمعي أنا مش عارف إيه اللي خلاني أكتبلك دلوقتي بس أوقات في حاجات بتيجي في دماغي ومش بقدر أسكت عليها زي إنك حرفياً أكتر حد بيفهم لخبطتي من غير ما أضطر أبرر أنا أوقات بكون قاعد في أوضتي والدنيا هادية خالص وفجأة أفتكر جملة قلتيها أو نبرة صوتك وأبتسم لوحدي كأني مجنون أنا مش شاطر في الكلام الحلو ولا بعرف أعمل نفسي تقيل لما الموضوع يخصك بالعكس أنا لما بكون متعصب أو شايل هم حاجة في دراستي أو في حياتي بيبقى نفسي ألاقي إشعار منك يطلعني من المود ده كله أنا بحب فيكي إنك مش بتعملي نفسك مثالية ولا بتخبي إنك أوقات بتتعبي أو بتزهقي وده بيخليني أرتاحلك أكتر أنا أوقات ببقى عايز أبعتلك حاجة عبيطة في نص اليوم بس أرجع أقول لا ده مش وقته وأنا أصلًا لو جيت أحسبها هلاقي إن نص تفكيري اليومي رايح في حتة إنتي موجودة فيها من غير ما أستأذن أنا مش من النوع اللي بيقعد يكتب جرايد ولا يوزع وعود كبيرة بس الحقيقة اللي مش قادر أهرب منها إن وجودك بقى حاجة أساسية في يومي مش رفاهية ولا تسلية أنا حتى لما بنقعد شوية من غير كلام أو الدنيا تلهينا بفضل حاسس إن في حاجة ناقصة لحد ما نرجع نحكي تاني أنا بحب عتابك وبحب هزارك وبحب حتى لما بتسكتي وتسيبيني أخمن إنتي مالك أنا نفسي نفضل قريبين كده من غير تكلف ولا تمثيل ونعدي أي ضغط أو أي فترة صعبة وإحنا لسه بنضحك على نفس الهبل بتاعنا ربنا يخليكي ليا ويبعد عنك أي حاجة تكدرك بجد أنا مبسوط إنك في حياتي</p>
+    </section>
+
+    <section class="card songs">
+      <h2>أغاني عمرو دياب</h2>
+      <div class="song-links">
+        <a class="song-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=عمرو+دياب+كلمة+حلوة">🎵 كلمة حلوة - عمرو دياب</a>
+        <a class="song-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=عمرو+دياب+بحري+خطر">🎵 بحري خطر - عمرو دياب</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <button class="btn" id="celebrateBtn">✨ احتفال القلوب</button>
+    </section>
+  </main>
+
+  <script>
+    const PASS = "بحبك";
+    const lockScreen = document.getElementById("lockScreen");
+    const mainContent = document.getElementById("mainContent");
+    const passwordInput = document.getElementById("passwordInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const errorMsg = document.getElementById("errorMsg");
+
+    function unlock() {
+      if (passwordInput.value.trim() === PASS) {
+        lockScreen.classList.add("hidden");
+        mainContent.style.display = "block";
+        spawnHearts(18);
+      } else {
+        errorMsg.textContent = "الباسورد مش مظبوط.. تلميح: كلمة بحبك 😉";
+      }
+    }
+
+    unlockBtn.addEventListener("click", unlock);
+    passwordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+
+    const startDate = new Date("2026-12-11T00:00:00").getTime();
+    function updateCounter() {
+      const now = Date.now();
+      const diff = Math.max(0, now - startDate);
+      document.getElementById("days").textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+      document.getElementById("hours").textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      document.getElementById("minutes").textContent = Math.floor((diff / (1000 * 60)) % 60);
+      document.getElementById("seconds").textContent = Math.floor((diff / 1000) % 60);
+    }
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    const emojis = ["💖", "💙", "✨", "💘", "🩵"];
+    function spawnHearts(count = 14) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "floating-heart";
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (18 + Math.random() * 18) + "px";
+        el.style.animationDuration = (3.2 + Math.random() * 2.5) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6000);
+      }
+    }
+
+    document.getElementById("celebrateBtn").addEventListener("click", () => spawnHearts(25));
+  </script>
+</body>
+</html>
