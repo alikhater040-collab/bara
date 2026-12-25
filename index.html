@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07070b" />
+  <title>MZZTY — نور عيني براء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07070b;
+      --card: rgba(18, 19, 30, 0.90);
+      --card-soft: rgba(255, 255, 255, 0.04);
+      --pink: #ff2a85;
+      --pink-2: #ff6aa8;
+      --blue: #00d2ff;
+      --violet: #9d5cff;
+      --gold: #ffd166;
+      --mint: #2ee6a6;
+      --text: #f5f7ff;
+      --muted: #a6aec7;
+      --border: rgba(255, 255, 255, 0.10);
+      --glow-pink: 0 0 28px rgba(255, 42, 133, 0.42);
+      --glow-blue: 0 0 28px rgba(0, 210, 255, 0.35);
+      --radius-xl: 26px;
+      --radius-md: 14px;
+    }
+
+    body[data-theme="sunset"] { --pink: #ff5e62; --pink-2: #ff9966; --blue: #ffd166; --violet: #c84b7a; }
+    body[data-theme="aurora"] { --pink: #2ee6a6; --pink-2: #7cf7d4; --blue: #00d2ff; --violet: #5b7cfa; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Cairo", sans-serif;
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255, 42, 133, 0.24), transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(0, 210, 255, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 82%, rgba(157, 92, 255, 0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.75;
+    }
+
+    .scroll-progress { position: fixed; top: 0; right: 0; height: 4px; width: 0%; z-index: 60; background: linear-gradient(90deg, var(--pink), var(--violet), var(--blue)); transition: width 0.12s linear; }
+    #starCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.72; }
+
+    .lock-screen { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(6, 6, 11, 0.96); backdrop-filter: blur(14px); transition: opacity 0.4s ease, visibility 0.4s ease; }
+    .lock-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .lock-box { width: 100%; max-width: 420px; background: var(--card); border: 1px solid rgba(255, 42, 133, 0.38); box-shadow: var(--glow-pink), var(--glow-blue); border-radius: var(--radius-xl); padding: 32px 24px; text-align: center; }
+    .lock-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; color: var(--blue); background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.28); margin-bottom: 12px; }
+    .lock-box h1 { font-size: 1.65rem; font-weight: 900; margin-bottom: 8px; background: linear-gradient(90deg, var(--pink), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .lock-box p { color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+    .pass-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .lock-box input, .voice-lock input, .modal-input { flex: 1; padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid rgba(0, 210, 255, 0.4); background: rgba(255, 255, 255, 0.05); color: #fff; font-family: inherit; font-size: 0.95rem; text-align: center; outline: none; }
+    .mask-btn { padding: 0 14px; border-radius: var(--radius-md); border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.08); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; }
+
+    .btn { width: 100%; padding: 13px 18px; border: none; border-radius: var(--radius-md); cursor: pointer; font-family: inherit; font-weight: 800; font-size: 1rem; color: #fff; background: linear-gradient(135deg, var(--pink), var(--blue)); box-shadow: 0 8px 25px rgba(255, 42, 133, 0.3); transition: transform 0.15s ease, filter 0.2s ease; }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: scale(0.98); }
+    .btn-ghost { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(0, 210, 255, 0.35); box-shadow: none; }
+
+    .error-msg { color: #ff6b9d; font-size: 0.9rem; min-height: 22px; margin-top: 8px; }
+    .lock-meta { margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.12); display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+
+    .container { max-width: 860px; margin: 0 auto; padding: 28px 18px 96px; position: relative; z-index: 2; }
+
+    .topbar { position: sticky; top: 12px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-radius: 999px; background: rgba(14, 15, 25, 0.86); backdrop-filter: blur(12px); border: 1px solid var(--border); margin-bottom: 22px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-link { text-decoration: none; color: var(--muted); font-size: 0.82rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+    .nav-link:hover { color: #fff; background: rgba(255, 42, 133, 0.18); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    .live-pill { font-size: 0.78rem; font-weight: 700; color: var(--mint); background: rgba(46, 230, 166, 0.12); border: 1px solid rgba(46, 230, 166, 0.3); padding: 4px 10px; border-radius: 999px; }
+    .gear-btn { border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: #fff; font-family: inherit; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+
+    header { text-align: center; margin-bottom: 26px; }
+    header .kicker { display: inline-block; font-size: 0.85rem; color: var(--pink-2); background: rgba(255, 42, 133, 0.12); border: 1px solid rgba(255, 42, 133, 0.3); padding: 4px 14px; border-radius: 999px; margin-bottom: 10px; }
+    header h1 { font-size: clamp(2rem, 5.5vw, 3rem); font-weight: 900; background: linear-gradient(90deg, var(--pink), #fff, var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    header .subtitle { color: var(--muted); font-size: 0.98rem; margin-top: 6px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; margin-bottom: 20px; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.38); position: relative; overflow: hidden; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .card-head h2 { font-size: 1.22rem; color: var(--pink); }
+    .chip { font-size: 0.78rem; color: var(--blue); background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.28); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+
+    .counter-title { text-align: center; color: var(--muted); font-size: 0.95rem; margin-bottom: 14px; }
+    .counter-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .time-box { background: var(--card-soft); border: 1px solid rgba(0, 210, 255, 0.28); border-radius: 16px; padding: 14px 8px; text-align: center; }
+    .time-box strong { display: block; font-size: 1.55rem; color: var(--blue); }
+    .time-box span { font-size: 0.82rem; color: var(--muted); }
+
+    .dates-row, .sub-counters, .stats-mini-grid, .download-grid { display: grid; gap: 10px; margin-top: 12px; }
+    .dates-row { grid-template-columns: repeat(3, 1fr); }
+    .sub-counters { grid-template-columns: repeat(2, 1fr); }
+    .stats-mini-grid { grid-template-columns: repeat(3, 1fr); }
+    .download-grid { grid-template-columns: repeat(3, 1fr); }
+
+    .date-pill { background: rgba(255, 42, 133, 0.08); border: 1px solid rgba(255, 42, 133, 0.28); border-radius: 14px; padding: 10px; text-align: center; font-size: 0.88rem; }
+    .sub-box { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(157, 92, 255, 0.3); border-radius: 16px; padding: 12px; text-align: center; }
+    .sub-box small { display: block; color: var(--muted); font-size: 0.8rem; margin-bottom: 4px; }
+    .sub-box strong { color: var(--gold); font-size: 0.98rem; }
+
+    .progress-wrap { margin-top: 14px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+    .progress-track { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--pink), var(--blue)); transition: width 0.5s ease; }
+
+    .heart-section { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 12px; gap: 16px; }
+    .neon-heart { position: relative; width: 190px; height: 170px; display: flex; align-items: center; justify-content: center; animation: pulse 1.8s ease-in-out infinite; cursor: pointer; }
+    .neon-heart::before, .neon-heart::after { content: ""; position: absolute; top: 0; width: 95px; height: 150px; border-radius: 95px 95px 0 0; background: linear-gradient(180deg, var(--pink), rgba(0, 210, 255, 0.72)); box-shadow: 0 0 28px rgba(255, 42, 133, 0.55); }
+    .neon-heart::before { left: 95px; transform: rotate(-45deg); transform-origin: 0 100%; }
+    .neon-heart::after { left: 0; transform: rotate(45deg); transform-origin: 100% 100%; }
+    .heart-names { position: relative; z-index: 2; color: #fff; font-weight: 900; font-size: 1.25rem; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85); transform: translateY(-8px); }
+    .heart-caption { color: var(--muted); font-size: 0.88rem; text-align: center; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    .media-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .photo-card { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid rgba(0, 210, 255, 0.25); background: #0d0e17; }
+    .photo-card img { width: 100%; max-height: 460px; object-fit: cover; display: block; cursor: zoom-in; }
+    .photo-caption { padding: 12px 16px; background: rgba(10, 11, 19, 0.9); display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--muted); }
+
+    .memories-icon-btn {
+      width: 100%;
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255, 42, 133, 0.16), rgba(0, 210, 255, 0.14));
+      padding: 18px 20px;
+      color: #fff;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--glow-pink);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .memories-icon-btn:hover { transform: translateY(-2px); border-color: var(--blue); }
+    .memories-icon-left { display: flex; align-items: center; gap: 14px; text-align: right; }
+    .memories-badge { width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; background: rgba(10, 12, 22, 0.85); border: 1px solid rgba(0, 210, 255, 0.35); }
+    .memories-title { font-size: 1.25rem; font-weight: 900; }
+    .memories-sub { font-size: 0.85rem; color: var(--muted); }
+
+    .album-modal { position: fixed; inset: 0; z-index: 82; background: rgba(4, 5, 11, 0.93); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .album-modal.open { display: flex; }
+    .album-shell { width: 100%; max-width: 960px; max-height: 92vh; background: #101220; border: 1px solid rgba(0, 210, 255, 0.35); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+    .album-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .album-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .album-pages { display: flex; flex-wrap: wrap; gap: 6px; }
+    .album-scroll { overflow-y: auto; padding-left: 4px; }
+    .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; }
+    .slot-box { border-radius: 14px; border: 1px solid rgba(46, 230, 166, 0.45); background: rgba(46, 230, 166, 0.06); padding: 7px; display: flex; flex-direction: column; gap: 6px; }
+    .slot-box.empty-slot { border-style: dashed; border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.02); }
+    .slot-head { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 800; color: var(--blue); }
+    .slot-preview { width: 100%; height: 78px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.75rem; overflow: hidden; cursor: pointer; }
+    .slot-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .slot-btns { display: flex; gap: 4px; }
+    .slot-btn { flex: 1; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.07); color: #fff; border-radius: 8px; padding: 3px; font-family: inherit; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+
+    .picker-modal { position: fixed; inset: 0; z-index: 88; background: rgba(3, 4, 9, 0.85); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .picker-modal.open { display: flex; }
+    .picker-box { width: 100%; max-width: 420px; background: #131627; border: 1px solid rgba(0, 210, 255, 0.4); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+
+    .voice-lock { display: flex; gap: 8px; margin-top: 10px; }
+    .voice-lock .btn { width: auto; padding: 0 20px; white-space: nowrap; }
+    .voice-status-bar { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 42, 133, 0.35); display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
+
+    .tabs-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-soft); color: var(--muted); font-family: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .tab-btn.active { color: #fff; border-color: var(--pink); background: rgba(255, 42, 133, 0.2); }
+
+    .message { line-height: 2.1; font-size: 1.05rem; color: #eef2ff; white-space: pre-line; }
+    .msg-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .msg-tools .btn { width: auto; padding: 9px 14px; font-size: 0.88rem; }
+
+    .game-arena { position: relative; height: 230px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 210, 255, 0.28); overflow: hidden; margin: 12px 0; }
+    .game-target { position: absolute; width: 56px; height: 56px; border-radius: 50%; border: none; background: linear-gradient(135deg, var(--pink), var(--blue)); color: #fff; font-size: 1.5rem; cursor: pointer; box-shadow: 0 0 18px rgba(255, 42, 133, 0.55); top: 85px; right: 45%; }
+    .game-hud { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+
+    .quiz-q { margin-bottom: 14px; padding: 14px; border-radius: 16px; background: var(--card-soft); border: 1px solid var(--border); }
+    .quiz-q p { font-weight: 700; margin-bottom: 8px; }
+    .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .quiz-opt { padding: 7px 12px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); color: #fff; font-family: inherit; font-size: 0.86rem; cursor: pointer; }
+    .quiz-opt.selected { border-color: var(--blue); background: rgba(0, 210, 255, 0.2); }
+
+    .capsule-box { padding: 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 210, 255, 0.25); }
+    .capsule-secret { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, 0.14); color: var(--gold); font-weight: 700; }
+    .capsule-secret.open { display: block; }
+
+    .mood-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mood-btn { padding: 10px 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--card-soft); color: #fff; font-family: inherit; font-weight: 700; cursor: pointer; }
+    .mood-btn.active { border-color: var(--pink); background: rgba(255, 42, 133, 0.18); }
+
+    .songs h2 { font-size: 1.2rem; margin-bottom: 14px; color: var(--pink); }
+    .song-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .song-link { display: block; text-decoration: none; color: #fff; padding: 14px 16px; border-radius: 16px; background: var(--card-soft); border: 1px solid rgba(255, 42, 133, 0.32); text-align: center; font-weight: 700; }
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 75; background: rgba(4, 5, 10, 0.72); backdrop-filter: blur(6px); display: none; justify-content: flex-end; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer { width: 100%; max-width: 340px; height: 100%; background: #0d0f1a; border-right: 1px solid var(--border); padding: 22px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+    .drawer-group { display: grid; gap: 8px; }
+    .drawer-group label { font-size: 0.85rem; color: var(--muted); }
+    .drawer-row { display: flex; gap: 8px; }
+
+    .lightbox { position: fixed; inset: 0; z-index: 95; background: rgba(4, 5, 10, 0.94); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 85vh; border-radius: 18px; border: 1px solid rgba(0, 210, 255, 0.45); }
+    .lightbox-close { position: fixed; top: 18px; left: 18px; padding: 10px 16px; border-radius: 12px; border: none; background: var(--pink); color: #fff; font-family: inherit; font-weight: 800; cursor: pointer; }
+
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(90px); z-index: 100; background: rgba(16, 18, 30, 0.96); border: 1px solid var(--blue); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; opacity: 0; transition: transform 0.28s ease, opacity 0.28s ease; pointer-events: none; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .floating-heart { position: fixed; bottom: -30px; z-index: 1; pointer-events: none; animation: floatUp 4.2s linear forwards; }
+    @keyframes floatUp { 0% { transform: translateY(0) scale(0.8); opacity: 0.95; } 100% { transform: translateY(-110vh) scale(1.35); opacity: 0; } }
+
+    @media (max-width: 600px) {
+      .counter-grid { grid-template-columns: repeat(2, 1fr); }
+      .dates-row, .sub-counters, .stats-mini-grid, .download-grid, .mood-row, .actions-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-theme="neon">
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <canvas id="starCanvas"></canvas>
+
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-box">
+      <div class="lock-badge">🔐 مساحة خاصة — MZZTY</div>
+      <h1>نورعينييي براء</h1>
+      <p>اكتبي الباسورد عشان تفتحي الصفحة</p>
+      <div class="pass-row">
+        <input type="text" id="passwordInput" lang="ar" dir="rtl" placeholder="اكتبي الباسورد هنا..." autocomplete="off" />
+        <button type="button" class="mask-btn" id="maskBtn">إخفاء</button>
+      </div>
+      <button class="btn" id="unlockBtn">افتحي الصفحة</button>
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="lock-meta"><span>علي ❤️ براء</span><span id="lockClock">--:--</span></div>
+    </div>
+  </div>
+
+  <main class="container" id="mainContent" style="display: none;">
+    <nav class="topbar" aria-label="تنقل الصفحة">
+      <div class="nav-links">
+        <a class="nav-link" href="#counterSec">العداد</a>
+        <a class="nav-link" href="#photosSec">الصور</a>
+        <a class="nav-link" href="#memoriesSec">ذكرياتنا</a>
+        <a class="nav-link" href="#voiceSec">الفويس</a>
+        <a class="nav-link" href="#letterSec">الرسائل</a>
+        <a class="nav-link" href="#gameSec">الألعاب</a>
+        <a class="nav-link" href="#downloadSec">التحميل</a>
+      </div>
+      <div class="topbar-right">
+        <span class="live-pill" id="sessionTimer">متصل 00:00</span>
+        <button type="button" class="gear-btn" id="openDrawerBtn">⚙️ تحكم</button>
+      </div>
+    </nav>
+
+    <header>
+      <span class="kicker">✨ صفحة ذكريات خاصة جدًا</span>
+      <h1>نورعينييي براء</h1>
+      <p class="subtitle">رسائل، ألعاب، عدادات، ألبوم 400 صورة، وفويس بصوتي ليكي</p>
+    </header>
+
+    <section class="card" id="counterSec">
+      <div class="card-head"><h2>⏳ عداد الارتباط</h2><span class="chip" id="todayWeekday">...</span></div>
+      <div class="counter-title">بداية حكايتنا (الارتباط): 11 ديسمبر 2026</div>
+      <div class="counter-grid">
+        <div class="time-box"><strong id="days">0</strong><span>يوم</span></div>
+        <div class="time-box"><strong id="hours">0</strong><span>ساعة</span></div>
+        <div class="time-box"><strong id="minutes">0</strong><span>دقيقة</span></div>
+        <div class="time-box"><strong id="seconds">0</strong><span>ثانية</span></div>
+      </div>
+      <div class="dates-row">
+        <div class="date-pill">💌 أول رسالة: 16/11/2026</div>
+        <div class="date-pill">🎂 ميلادها: 27/9/2010</div>
+        <div class="date-pill" id="agePill">✨ عمرها: ...</div>
+      </div>
+      <div class="sub-counters">
+        <div class="sub-box"><small>منذ أول رسالة (16/11/2026)</small><strong id="sinceMsgText">...</strong></div>
+        <div class="sub-box"><small>المتبقي على عيد ميلادها القادم</small><strong id="nextBdayText">...</strong></div>
+      </div>
+      <div class="stats-mini-grid">
+        <div class="sub-box"><small>إجمالي الثواني</small><strong id="totalSecondsText">0</strong></div>
+        <div class="sub-box"><small>إجمالي الدقائق</small><strong id="totalMinutesText">0</strong></div>
+        <div class="sub-box"><small>أقرب ذكرى شهرية</small><strong id="nextMonthlyText">11 من الشهر</strong></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>تقدم السنة الحالية</span><span id="yearPctText">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="yearProgressFill"></div></div>
+      </div>
+    </section>
+
+    <section class="card heart-section">
+      <div class="neon-heart" id="neonHeart" title="دوسي للنبض والقلوب"><div class="heart-names">علي ❤️ براء</div></div>
+      <div class="heart-caption">دوسي على القلب لاحتفال سريع • عدد النبضات التفاعلية: <strong id="tapCount">0</strong></div>
+    </section>
+
+    <section class="card media-grid" id="photosSec">
+      <div class="card-head"><h2>📸 لحظات محفوظة</h2><span class="chip">دوسي للتكبير</span></div>
+      <div class="photo-card"><img src="./couple.jpg" alt="علي وبراء" data-zoom /><div class="photo-caption"><span>علي وبراء</span><span>ذكرى 01</span></div></div>
+      <div class="photo-card"><img src="./eye.jpg" alt="عيون براء" data-zoom /><div class="photo-caption"><span>عيون براء</span><span>ذكرى 02</span></div></div>
+      <div class="photo-card"><img src="./hand.jpg" alt="براء" data-zoom /><div class="photo-caption"><span>تفاصيلك الحلوة</span><span>ذكرى 03</span></div></div>
+      <div class="photo-card"><img src="./beauty.jpg" alt="حلاوتت براء" data-zoom /><div class="photo-caption"><span>حلاوتت براء</span><span>ذكرى 04</span></div></div>
+    </section>
+
+    <section class="card" id="memoriesSec">
+      <button type="button" class="memories-icon-btn" id="openAlbumBtn">
+        <div class="memories-icon-left">
+          <div class="memories-badge">🖼️</div>
+          <div>
+            <div class="memories-title">ذكرياتنا</div>
+            <div class="memories-sub">تقرأ من المستودع تلقائيًا (p005–p400) وتخفي الناقص عند براء</div>
+          </div>
+        </div>
+        <span class="chip" id="albumCountChip">400 خانة</span>
+      </button>
+    </section>
+
+    <section class="card" id="voiceSec">
+      <div class="card-head"><h2>🎙️ فويس لبراء</h2><span class="chip" id="voiceBadge">مقفول</span></div>
+      <p style="color: var(--muted); font-size: 0.92rem;">عشان تسمعي الفويس اكتبي تاريخ ميلاد علي</p>
+      <div id="voiceLockBox">
+        <div class="voice-lock">
+          <input type="password" id="voicePassInput" dir="ltr" placeholder="الباسورد..." autocomplete="off" />
+          <button type="button" class="btn" id="voiceUnlockBtn">فتح الفويس</button>
+        </div>
+        <div class="error-msg" id="voiceErrorMsg"></div>
+      </div>
+      <div id="voicePlayerBox" style="display: none; margin-top: 12px;">
+        <audio id="bgSong" src="./song.mp3" controls preload="metadata" style="width: 100%;"></audio>
+      </div>
+      <div class="voice-status-bar">
+        <span>الملف: <code>song.mp3</code></span>
+        <span>المحاولات الخاطئة: <strong id="wrongTries">0</strong></span>
+        <span id="voiceDurationLabel">المدة: --:--</span>
+        <span id="voiceFileState">الحالة: بانتظار الفتح</span>
+      </div>
+    </section>
+
+    <section class="card" id="letterSec">
+      <div class="card-head"><h2>💌 رسائل من القلب</h2><span class="chip" id="letterStats">...</span></div>
+      <div class="tabs-row" id="letterTabs">
+        <button type="button" class="tab-btn active" data-letter="0">رسالة 1</button>
+        <button type="button" class="tab-btn" data-letter="1">رسالة 2 (ليلة هادية)</button>
+        <button type="button" class="tab-btn" data-letter="2">رسالة 3 (وعد)</button>
+      </div>
+      <p class="message" id="mainLetter"></p>
+      <div class="msg-tools">
+        <button type="button" class="btn btn-ghost" id="copyLetterBtn">📋 نسخ الرسالة</button>
+        <button type="button" class="btn btn-ghost" id="fontSizeBtn">🔤 تكبير الخط</button>
+      </div>
+    </section>
+
+    <section class="card" id="gameSec">
+      <div class="card-head"><h2>🎮 لعبة: امسكي القلب</h2><span class="chip">30 ثانية</span></div>
+      <div class="game-hud">
+        <span>النقاط: <strong id="gameScore">0</strong></span>
+        <span>أعلى نتيجة: <strong id="gameBest">0</strong></span>
+        <span>الوقت: <strong id="gameTime">30</strong>ث</span>
+      </div>
+      <div class="game-arena" id="gameArena">
+        <button type="button" class="game-target" id="gameTarget" aria-label="امسكي القلب">💖</button>
+      </div>
+      <button type="button" class="btn" id="startGameBtn">▶️ ابدئي الجولة</button>
+    </section>
+
+    <section class="card" id="quizSec">
+      <div class="card-head"><h2>🧠 اختبار سريع</h2><span class="chip">4 أسئلة</span></div>
+      <div id="quizContainer"></div>
+      <button type="button" class="btn" id="submitQuizBtn">احسبي النتيجة</button>
+      <div id="quizResult" style="margin-top: 12px; color: var(--gold); font-weight: 800;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>🫧 كبسولة ومود اليوم</h2><span class="chip">تفاعلي</span></div>
+      <div class="mood-row" id="moodRow">
+        <button type="button" class="mood-btn" data-mood="مبسوطة 😊">مبسوطة 😊</button>
+        <button type="button" class="mood-btn" data-mood="تعبانة 😴">تعبانة 😴</button>
+        <button type="button" class="mood-btn" data-mood="وحشتيني 🥺">وحشتيني 🥺</button>
+        <button type="button" class="mood-btn" data-mood="مضايقة 🌧️">مضايقة 🌧️</button>
+      </div>
+      <p id="moodReply" style="color: var(--muted); font-size: 0.92rem; margin-bottom: 14px;">اختاري إحساسك دلوقتي عشان يطلعلك رد من علي.</p>
+      <div class="capsule-box">
+        <button type="button" class="btn btn-ghost" id="capsuleToggleBtn">🔓 افتحي الكبسولة السرية</button>
+        <div class="capsule-secret" id="capsuleSecret">«لو قريتي السطر ده، فده تأكيد إنك دايمًا في بالي حتى في الأيام اللي مش بنحكي فيها كتير.»</div>
+      </div>
+    </section>
+
+    <section class="card songs" id="songsSec">
+      <h2>أغاني عمرو دياب</h2>
+      <div class="song-links">
+        <a class="song-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=عمرو+دياب+كلمة+حلوة">🎵 كلمة حلوة - عمرو دياب</a>
+        <a class="song-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=عمرو+دياب+بحري+خطر">🎵 بحري خطر - عمرو دياب</a>
+      </div>
+    </section>
+
+    <section class="card" id="downloadSec">
+      <div class="card-head"><h2>⬇️ تحميل وحفظ</h2><span class="chip">ملفات</span></div>
+      <div class="download-grid">
+        <button type="button" class="btn btn-ghost" id="dlTxtBtn">📄 تحميل الرسالة (.txt)</button>
+        <button type="button" class="btn btn-ghost" id="dlJsonBtn">📦 ملخص الذكريات (.json)</button>
+        <button type="button" class="btn btn-ghost" id="printBtn">🖨️ طباعة / PDF</button>
+      </div>
+    </section>
+
+    <section class="card actions-row">
+      <button class="btn" id="celebrateBtn">✨ احتفال القلوب</button>
+      <button class="btn" id="musicBtn">🔒 الفويس مقفول</button>
+    </section>
+  </main>
+
+  <div class="album-modal" id="albumModal" role="dialog" aria-modal="true" aria-label="ألبوم ذكرياتنا 400 صورة">
+    <div class="album-shell">
+      <div class="album-top">
+        <h2>🖼️ ذكرياتنا (<span id="albumModalCount">0 / 400</span>)</h2>
+        <button type="button" class="gear-btn" id="closeAlbumBtn">إغلاق ✕</button>
+      </div>
+      <div class="album-toolbar">
+        <button type="button" class="tab-btn active" id="viewModePublicBtn">عرض لبراء (الموجودة بس)</button>
+        <button type="button" class="tab-btn" id="viewModeEditBtn">تعديل الخانات (1–400)</button>
+        <button type="button" class="slot-btn" style="flex:none;padding:6px 10px;" id="exportAlbumBtn">حفظ JSON</button>
+        <button type="button" class="slot-btn" style="flex:none;padding:6px 10px;" id="importAlbumBtn">استيراد JSON</button>
+        <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+      </div>
+      <div class="album-pages" id="albumPages"></div>
+      <div class="album-scroll">
+        <div class="album-grid" id="albumGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="picker-modal" id="pickerModal">
+    <div class="picker-box">
+      <h3 style="color:var(--blue);" id="pickerTitle">تعديل مسار الخانة</h3>
+      <input type="text" id="pickerUrlInput" class="modal-input" dir="ltr" placeholder="./photos/p005.jpg" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-ghost" id="pickerSaveUrlBtn">حفظ المسار</button>
+        <button type="button" class="btn btn-ghost" id="pickerCancelBtn">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="card-head" style="margin-bottom: 4px;"><h2>⚙️ تحكم سريع</h2><button type="button" class="gear-btn" id="closeDrawerBtn">إغلاق</button></div>
+      <div class="drawer-group">
+        <label>لون الإضاءة</label>
+        <div class="drawer-row">
+          <button type="button" class="btn btn-ghost" data-theme-btn="neon">نيون</button>
+          <button type="button" class="btn btn-ghost" data-theme-btn="sunset">غروب</button>
+          <button type="button" class="btn btn-ghost" data-theme-btn="aurora">شفق</button>
+        </div>
+      </div>
+      <div class="drawer-group">
+        <label>خيارات العرض</label>
+        <button type="button" class="btn btn-ghost" id="toggleSongsBtn">إخفاء/إظهار الأغاني</button>
+        <button type="button" class="btn btn-ghost" id="toggleChimeBtn">صوت نبض خفيف: مقفول</button>
+      </div>
+      <div class="drawer-group">
+        <label>الأمان</label>
+        <button type="button" class="btn" id="relockBtn">🔒 قفل الصفحة الآن</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <button type="button" class="lightbox-close" id="lightboxClose">إغلاق ✕</button>
+    <img id="lightboxImg" src="" alt="تكبير الصورة" />
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PASSWORDS = ["روحي"];
+      const VOICE_PASSWORDS = ["1/1/2010", "1\\1\\2010", "01/01/2010", "01012010", "112010"];
+
+      const LETTERS = [
+        "براء اسمعي أنا مش عارف إيه اللي خلاني أكتبلك دلوقتي بس أوقات في حاجات بتيجي في دماغي ومش بقدر أسكت عليها زي إنك حرفياً أكتر حد بيفهم لخبطتي من غير ما أضطر أبرر أنا أوقات بكون قاعد في أوضتي والدنيا هادية خالص وفجأة أفتكر جملة قلتيها أو نبرة صوتك وأبتسم لوحدي كأني مجنون أنا مش شاطر في الكلام الحلو ولا بعرف أعمل نفسي تقيل لما الموضوع يخصك بالعكس أنا لما بكون متعصب أو شايل هم حاجة في دراستي أو في حياتي بيبقى نفسي ألاقي إشعار منك يطلعني من المود ده كله أنا بحب فيكي إنك مش بتعملي نفسك مثالية ولا بتخبي إنك أوقات بتتعبي أو بتزهقي وده بيخليني أرتاحلك أكتر أنا أوقات ببقى عايز أبعتلك حاجة عبيطة في نص اليوم بس أرجع أقول لا ده مش وقته وأنا أصلًا لو جيت أحسبها هلاقي إن نص تفكيري اليومي رايح في حتة إنتي موجودة فيها من غير ما أستأذن أنا مش من النوع اللي بيقعد يكتب جرايد ولا يوزع وعود كبيرة بس الحقيقة اللي مش قادر أهرب منها إن وجودك بقى حاجة أساسية في يومي مش رفاهية ولا تسلية أنا حتى لما بنقعد شوية من غير كلام أو الدنيا تلهينا بفضل حاسس إن في حاجة ناقصة لحد ما نرجع نحكي تاني أنا بحب عتابك وبحب هزارك وبحب حتى لما بتسكتي وتسيبيني أخمن إنتي مالك أنا نفسي نفضل قريبين كده من غير تكلف ولا تمثيل ونعدي أي ضغط أو أي فترة صعبة وإحنا لسه بنضحك على نفس الهبل بتاعنا ربنا يخليكي ليا ويبعد عنك أي حاجة تكدرك بجد أنا مبسوط إنك في حياتي",
+        "أوقات بالليل لما الدنيا بتهدى بفتكر إن في تفاصيل صغيرة مش بتحتاج شرح. وجودك في يومي بقى زي النفس اللي بيظبط الإيقاع من غير ما أحس.",
+        "وعدي البسيط ليكي إن مهما زادت المشاغل أو اختلفت الظروف، هتفضلي دايمًا في مكان محفوظ ومختلف."
+      ];
+
+      const QUIZ = [
+        { q: "تاريخ أول رسالة كان إمتى؟", opts: ["16/11/2026", "11/12/2026", "27/9/2010"], ans: 0 },
+        { q: "بداية الارتباط كانت في شهر كام؟", opts: ["نوفمبر", "ديسمبر", "سبتمبر"], ans: 1 },
+        { q: "عيد ميلاد براء يوم كام؟", opts: ["11 ديسمبر", "16 نوفمبر", "27 سبتمبر"], ans: 2 },
+        { q: "إيه باسورد فتح الصفحة الرئيسية؟", opts: ["روحي", "أهلاً", "سر"], ans: 0 }
+      ];
+
+      const MOOD_MESSAGES = {
+        "مبسوطة 😊": "يا رب ضحكتك تفضل مكملة طول اليوم.",
+        "تعبانة 😴": "خدي نفسك وريّحي شوية، الدنيا مش هتطير.",
+        "وحشتيني 🥺": "وإنتي أكتر والله، من غير كلام كتير.",
+        "مضايقة 🌧️": "احكيلي وقت ما تحبي، أنا سامعك من غير أحكام."
+      };
+
+      const TOTAL_SLOTS = 400;
+      const SLOTS_PER_PAGE = 100;
+      const STORAGE_KEY = "mzzty_repo_400_paths_v2";
+
+      function buildDefaultPaths() {
+        const map = {
+          "1": "./couple.jpg",
+          "2": "./eye.jpg",
+          "3": "./hand.jpg",
+          "4": "./beauty.jpg"
+        };
+        for (let i = 5; i <= TOTAL_SLOTS; i++) {
+          map[String(i)] = "./photos/p" + String(i).padStart(3, "0") + ".jpg";
+        }
+        return map;
+      }
+
+      const lockScreen = document.getElementById("lockScreen");
+      const mainContent = document.getElementById("mainContent");
+      const passwordInput = document.getElementById("passwordInput");
+      const maskBtn = document.getElementById("maskBtn");
+      const unlockBtn = document.getElementById("unlockBtn");
+      const errorMsg = document.getElementById("errorMsg");
+      const lockClock = document.getElementById("lockClock");
+
+      const voicePassInput = document.getElementById("voicePassInput");
+      const voiceUnlockBtn = document.getElementById("voiceUnlockBtn");
+      const voiceErrorMsg = document.getElementById("voiceErrorMsg");
+      const voiceLockBox = document.getElementById("voiceLockBox");
+      const voicePlayerBox = document.getElementById("voicePlayerBox");
+      const voiceBadge = document.getElementById("voiceBadge");
+      const wrongTriesEl = document.getElementById("wrongTries");
+      const voiceDurationLabel = document.getElementById("voiceDurationLabel");
+      const voiceFileState = document.getElementById("voiceFileState");
+      const musicBtn = document.getElementById("musicBtn");
+      const bgSong = document.getElementById("bgSong");
+
+      const toastEl = document.getElementById("toast");
+      const scrollProgress = document.getElementById("scrollProgress");
+      const sessionTimer = document.getElementById("sessionTimer");
+      const neonHeart = document.getElementById("neonHeart");
+      const tapCountEl = document.getElementById("tapCount");
+      const lightbox = document.getElementById("lightbox"), lightboxImg = document.getElementById("lightboxImg");
+
+      let masked = false, voiceUnlocked = false, wrongTries = 0, tapCount = 0;
+      let largeFont = false, sessionSeconds = 0, chimeEnabled = false, currentLetterIdx = 0;
+
+      function showToast(msg) {
+        toastEl.textContent = msg; toastEl.classList.add("show");
+        clearTimeout(showToast._t); showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2400);
+      }
+      function normalizeAr(str) { return String(str || "").trim().replace(/[إأآا]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[\u064B-\u065F]/g, ""); }
+      function normalizeDate(str) { return String(str || "").trim().replace(/\\/g, "/").replace(/\s+/g, ""); }
+      function formatClock(totalSec) { return String(Math.floor(totalSec / 60)).padStart(2, "0") + ":" + String(totalSec % 60).padStart(2, "0"); }
+
+      function playSoftChime() {
+        if (!chimeEnabled || !bgSong.paused) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+          const ctx = new AudioCtx(); const osc = ctx.createOscillator(); const gain = ctx.createGain();
+          osc.type = "sine"; osc.frequency.value = 523.25; gain.gain.value = 0.03;
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.14);
+        } catch (_) {}
+      }
+
+      function updateLockClock() { lockClock.textContent = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); }
+      updateLockClock(); setInterval(updateLockClock, 15000);
+
+      maskBtn.addEventListener("click", () => {
+        masked = !masked; passwordInput.style.webkitTextSecurity = masked ? "disc" : "none"; maskBtn.textContent = masked ? "إظهار" : "إخفاء";
+      });
+
+      function unlock() {
+        if (PASSWORDS.map(normalizeAr).includes(normalizeAr(passwordInput.value))) {
+          lockScreen.classList.add("hidden"); mainContent.style.display = "block"; spawnHearts(20); showToast("نورتي الصفحة يا براء 💖");
+        } else { errorMsg.textContent = "الباسورد مش مظبوط.. جرّبي تاني 😉"; }
+      }
+      unlockBtn.addEventListener("click", unlock);
+      passwordInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+
+      function unlockVoice() {
+        if (VOICE_PASSWORDS.map(normalizeDate).includes(normalizeDate(voicePassInput.value))) {
+          voiceUnlocked = true; voiceLockBox.style.display = "none"; voicePlayerBox.style.display = "block";
+          voiceErrorMsg.textContent = ""; voiceBadge.textContent = "مفتوح"; voiceBadge.style.color = "var(--mint)";
+          musicBtn.textContent = "🎙️ تشغيل الفويس"; showToast("تم فتح الفويس 🎙️");
+          bgSong.load(); bgSong.play().then(() => { musicBtn.textContent = "🔇 إيقاف الفويس"; voiceFileState.textContent = "الحالة: شغال"; }).catch(() => { voiceFileState.textContent = "الحالة: جاهز للتشغيل"; });
+        } else { wrongTries += 1; wrongTriesEl.textContent = String(wrongTries); voiceErrorMsg.textContent = "الباسورد غلط.. جرّبي تاني"; }
+      }
+      voiceUnlockBtn.addEventListener("click", unlockVoice);
+      voicePassInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockVoice(); });
+
+      bgSong.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(bgSong.duration)) voiceDurationLabel.textContent = "المدة: " + String(Math.floor(bgSong.duration / 60)).padStart(2, "0") + ":" + String(Math.floor(bgSong.duration % 60)).padStart(2, "0");
+        voiceFileState.textContent = "الحالة: جاهز";
+      });
+      bgSong.addEventListener("error", () => { voiceFileState.textContent = "الحالة: تأكد من رفع song.mp3"; });
+      bgSong.addEventListener("play", () => { musicBtn.textContent = "🔇 إيقاف الفويس"; voiceFileState.textContent = "الحالة: شغال"; });
+      bgSong.addEventListener("pause", () => { if (voiceUnlocked) { musicBtn.textContent = "🎙️ تشغيل الفويس"; voiceFileState.textContent = "الحالة: متوقف"; } });
+      bgSong.addEventListener("ended", () => { musicBtn.textContent = "🎙️ تشغيل الفويس"; voiceFileState.textContent = "الحالة: انتهى"; });
+
+      const relStart = new Date("2026-12-11T00:00:00").getTime();
+      const msgStart = new Date("2026-11-16T00:00:00").getTime();
+      const birthDate = new Date(2010, 8, 27);
+      const weekdays = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+      function updateCounters() {
+        const now = new Date();
+        document.getElementById("todayWeekday").textContent = weekdays[now.getDay()];
+        const diffRel = Math.max(0, now.getTime() - relStart);
+        const totalSec = Math.floor(diffRel / 1000);
+        document.getElementById("days").textContent = String(Math.floor(diffRel / 86400000));
+        document.getElementById("hours").textContent = String(Math.floor((diffRel / 3600000) % 24));
+        document.getElementById("minutes").textContent = String(Math.floor((diffRel / 60000) % 60));
+        document.getElementById("seconds").textContent = String(totalSec % 60);
+        document.getElementById("totalSecondsText").textContent = totalSec.toLocaleString("en-US");
+        document.getElementById("totalMinutesText").textContent = Math.floor(totalSec / 60).toLocaleString("en-US");
+        document.getElementById("sinceMsgText").textContent = Math.floor(Math.max(0, now.getTime() - msgStart) / 86400000) + " يوم";
+
+        let age = now.getFullYear() - birthDate.getFullYear();
+        const m = now.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && now.getDate() < birthDate.getDate())) age--;
+        document.getElementById("agePill").textContent = "✨ عمرها: " + age + " سنة";
+
+        let nextBday = new Date(now.getFullYear(), 8, 27);
+        if (nextBday < now) nextBday = new Date(now.getFullYear() + 1, 8, 27);
+        document.getElementById("nextBdayText").textContent = Math.ceil((nextBday.getTime() - now.getTime()) / 86400000) + " يوم";
+
+        const yearStart = new Date(now.getFullYear(), 0, 1).getTime(), yearEnd = new Date(now.getFullYear() + 1, 0, 1).getTime();
+        const pct = (((now.getTime() - yearStart) / (yearEnd - yearStart)) * 100).toFixed(1);
+        document.getElementById("yearPctText").textContent = pct + "%";
+        document.getElementById("yearProgressFill").style.width = pct + "%";
+      }
+      updateCounters(); setInterval(updateCounters, 1000);
+      setInterval(() => { if (mainContent.style.display !== "none") { sessionSeconds += 1; sessionTimer.textContent = "متصل " + formatClock(sessionSeconds); } }, 1000);
+
+      let albumPaths = buildDefaultPaths();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") albumPaths = Object.assign(buildDefaultPaths(), saved);
+      } catch (_) {}
+
+      const loadedStatus = {};
+      let albumPage = 0, publicMode = true, targetSlot = null;
+
+      const albumModal = document.getElementById("albumModal");
+      const albumGrid = document.getElementById("albumGrid");
+      const albumPages = document.getElementById("albumPages");
+      const albumModalCount = document.getElementById("albumModalCount");
+      const albumCountChip = document.getElementById("albumCountChip");
+      const viewModePublicBtn = document.getElementById("viewModePublicBtn");
+      const viewModeEditBtn = document.getElementById("viewModeEditBtn");
+      const pickerModal = document.getElementById("pickerModal");
+      const pickerTitle = document.getElementById("pickerTitle");
+      const pickerUrlInput = document.getElementById("pickerUrlInput");
+
+      function savePaths() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(albumPaths)); } catch (_) {}
+      }
+
+      function updateLoadedCount() {
+        const ok = Object.keys(loadedStatus).filter((k) => loadedStatus[k] === true).length;
+        albumModalCount.textContent = ok + " / " + TOTAL_SLOTS;
+        albumCountChip.textContent = ok > 0 ? (ok + " صورة") : "400 خانة";
+      }
+
+      function renderAlbumPages() {
+        const count = Math.ceil(TOTAL_SLOTS / SLOTS_PER_PAGE);
+        albumPages.innerHTML = "";
+        for (let p = 0; p < count; p++) {
+          const s = p * SLOTS_PER_PAGE + 1, e = Math.min(TOTAL_SLOTS, (p + 1) * SLOTS_PER_PAGE);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn" + (p === albumPage ? " active" : "");
+          btn.textContent = s + "-" + e;
+          btn.addEventListener("click", () => { albumPage = p; renderAlbumPages(); renderAlbumGrid(); });
+          albumPages.appendChild(btn);
+        }
+      }
+
+      function openPicker(slotKey) {
+        targetSlot = slotKey;
+        pickerTitle.textContent = "مسار الخانة #" + String(slotKey).padStart(3, "0");
+        pickerUrlInput.value = albumPaths[slotKey] || "";
+        pickerModal.classList.add("open");
+      }
+
+      function renderAlbumGrid() {
+        albumGrid.innerHTML = "";
+        const s = albumPage * SLOTS_PER_PAGE + 1, e = Math.min(TOTAL_SLOTS, (albumPage + 1) * SLOTS_PER_PAGE);
+        for (let i = s; i <= e; i++) {
+          const key = String(i);
+          const src = albumPaths[key] || "";
+          const knownBroken = loadedStatus[key] === false;
+          if (publicMode && knownBroken) continue;
+
+          const box = document.createElement("div");
+          box.className = "slot-box" + (knownBroken ? " empty-slot" : "");
+          box.innerHTML = '<div class="slot-head"><span>#' + String(i).padStart(3, "0") + '</span><span>' + (loadedStatus[key] ? "✓" : "") + '</span></div>';
+
+          const prev = document.createElement("div");
+          prev.className = "slot-preview";
+
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = "ذكرى " + i;
+          img.addEventListener("load", () => {
+            loadedStatus[key] = true;
+            updateLoadedCount();
+          });
+          img.addEventListener("error", () => {
+            loadedStatus[key] = false;
+            updateLoadedCount();
+            if (publicMode) {
+              box.remove();
+            } else {
+              prev.textContent = "غير مرفوعة";
+            }
+          });
+          img.addEventListener("click", () => { lightboxImg.src = src; lightbox.classList.add("open"); });
+          prev.appendChild(img);
+          box.appendChild(prev);
+
+          if (!publicMode) {
+            const btns = document.createElement("div");
+            btns.className = "slot-btns";
+            const editBtn = document.createElement("button");
+            editBtn.type = "button"; editBtn.className = "slot-btn"; editBtn.textContent = "مسار";
+            editBtn.addEventListener("click", () => openPicker(key));
+            btns.appendChild(editBtn);
+            box.appendChild(btns);
+          }
+          albumGrid.appendChild(box);
+        }
+      }
+
+      viewModePublicBtn.addEventListener("click", () => {
+        publicMode = true;
+        viewModePublicBtn.classList.add("active");
+        viewModeEditBtn.classList.remove("active");
+        renderAlbumGrid();
+      });
+      viewModeEditBtn.addEventListener("click", () => {
+        publicMode = false;
+        viewModeEditBtn.classList.add("active");
+        viewModePublicBtn.classList.remove("active");
+        renderAlbumGrid();
+      });
+
+      document.getElementById("openAlbumBtn").addEventListener("click", () => { renderAlbumPages(); renderAlbumGrid(); albumModal.classList.add("open"); });
+      document.getElementById("closeAlbumBtn").addEventListener("click", () => albumModal.classList.remove("open"));
+      albumModal.addEventListener("click", (e) => { if (e.target === albumModal) albumModal.classList.remove("open"); });
+
+      document.getElementById("pickerSaveUrlBtn").addEventListener("click", () => {
+        const val = pickerUrlInput.value.trim();
+        if (!val || !targetSlot) return;
+        albumPaths[targetSlot] = val;
+        delete loadedStatus[targetSlot];
+        savePaths(); pickerModal.classList.remove("open"); renderAlbumGrid();
+        showToast("تم تحديث مسار #" + targetSlot);
+      });
+      document.getElementById("pickerCancelBtn").addEventListener("click", () => pickerModal.classList.remove("open"));
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime }); const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById("exportAlbumBtn").addEventListener("click", () => {
+        downloadFile("album-400.json", JSON.stringify(albumPaths, null, 2), "application/json");
+        showToast("تم حفظ ملف JSON");
+      });
+
+      const importJsonInput = document.getElementById("importJsonInput");
+      document.getElementById("importAlbumBtn").addEventListener("click", () => importJsonInput.click());
+      importJsonInput.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(String(r.result || "{}"));
+            if (parsed && typeof parsed === "object") {
+              albumPaths = Object.assign(buildDefaultPaths(), parsed);
+              Object.keys(loadedStatus).forEach((k) => delete loadedStatus[k]);
+              savePaths(); renderAlbumGrid(); showToast("تم استيراد المسارات");
+            }
+          } catch (_) { showToast("ملف JSON غير صالح"); }
+        };
+        r.readAsText(f); importJsonInput.value = "";
+      });
+
+      const letterEl = document.getElementById("mainLetter"), letterStats = document.getElementById("letterStats");
+      function renderLetter(idx) {
+        currentLetterIdx = idx; letterEl.textContent = LETTERS[idx];
+        letterStats.textContent = LETTERS[idx].trim().split(/\s+/).length + " كلمة";
+        document.querySelectorAll("#letterTabs .tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+      }
+      renderLetter(0);
+      document.querySelectorAll("#letterTabs .tab-btn").forEach((btn) => btn.addEventListener("click", () => renderLetter(Number(btn.getAttribute("data-letter")))));
+      document.getElementById("copyLetterBtn").addEventListener("click", () => { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(letterEl.textContent.trim()).then(() => showToast("تم نسخ الرسالة 📋")).catch(() => {}); });
+      document.getElementById("fontSizeBtn").addEventListener("click", () => { largeFont = !largeFont; letterEl.style.fontSize = largeFont ? "1.22rem" : "1.05rem"; });
+
+      const gameArena = document.getElementById("gameArena"), gameTarget = document.getElementById("gameTarget");
+      const gameScoreEl = document.getElementById("gameScore"), gameBestEl = document.getElementById("gameBest"), gameTimeEl = document.getElementById("gameTime");
+      let gameScore = 0, gameBest = 0, gameTimer = null, gameActive = false;
+      function moveTarget() { gameTarget.style.left = Math.floor(Math.random() * Math.max(0, gameArena.clientWidth - 64)) + "px"; gameTarget.style.top = Math.floor(Math.random() * Math.max(0, gameArena.clientHeight - 64)) + "px"; }
+      gameTarget.addEventListener("click", () => { if (!gameActive) return; gameScore += 1; gameScoreEl.textContent = String(gameScore); if (gameScore > gameBest) { gameBest = gameScore; gameBestEl.textContent = String(gameBest); } moveTarget(); playSoftChime(); });
+      document.getElementById("startGameBtn").addEventListener("click", () => {
+        clearInterval(gameTimer); gameScore = 0; gameScoreEl.textContent = "0"; let left = 30; gameTimeEl.textContent = "30"; gameActive = true; moveTarget();
+        gameTimer = setInterval(() => { left -= 1; gameTimeEl.textContent = String(left); if (left <= 0) { clearInterval(gameTimer); gameActive = false; showToast("خلصت الجولة! نتيجتك: " + gameScore); } }, 1000);
+      });
+
+      const quizContainer = document.getElementById("quizContainer"), userAnswers = {};
+      QUIZ.forEach((item, qi) => {
+        const box = document.createElement("div"); box.className = "quiz-q";
+        const p = document.createElement("p"); p.textContent = (qi + 1) + ". " + item.q; box.appendChild(p);
+        const opts = document.createElement("div"); opts.className = "quiz-opts";
+        item.opts.forEach((optText, oi) => {
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = "quiz-opt"; btn.textContent = optText;
+          btn.addEventListener("click", () => { userAnswers[qi] = oi; opts.querySelectorAll(".quiz-opt").forEach((el) => el.classList.remove("selected")); btn.classList.add("selected"); });
+          opts.appendChild(btn);
+        });
+        box.appendChild(opts); quizContainer.appendChild(box);
+      });
+      document.getElementById("submitQuizBtn").addEventListener("click", () => {
+        let score = 0; QUIZ.forEach((item, qi) => { if (userAnswers[qi] === item.ans) score += 1; });
+        document.getElementById("quizResult").textContent = "نتيجتك: " + score + " من " + QUIZ.length; spawnHearts(10);
+      });
+
+      const moodReply = document.getElementById("moodReply");
+      document.querySelectorAll(".mood-btn").forEach((btn) => btn.addEventListener("click", () => {
+        document.querySelectorAll(".mood-btn").forEach((b) => b.classList.remove("active")); btn.classList.add("active");
+        moodReply.textContent = MOOD_MESSAGES[btn.getAttribute("data-mood")] || ""; spawnHearts(6);
+      }));
+
+      const capsuleToggleBtn = document.getElementById("capsuleToggleBtn"), capsuleSecret = document.getElementById("capsuleSecret");
+      capsuleToggleBtn.addEventListener("click", () => { const isOpen = capsuleSecret.classList.toggle("open"); capsuleToggleBtn.textContent = isOpen ? "🔒 اقفلي الكبسولة السرية" : "🔓 افتحي الكبسولة السرية"; if (isOpen) spawnHearts(10); });
+
+      document.getElementById("dlTxtBtn").addEventListener("click", () => { downloadFile("رسالة-لبراء.txt", LETTERS[currentLetterIdx], "text/plain;charset=utf-8"); showToast("تم تحميل الرسالة"); });
+      document.getElementById("dlJsonBtn").addEventListener("click", () => {
+        const ok = Object.keys(loadedStatus).filter((k) => loadedStatus[k] === true).length;
+        downloadFile("ذكريات-علي-وبراء.json", JSON.stringify({ title: "MZZTY", loadedMemories: ok + "/" + TOTAL_SLOTS, bestGameScore: gameBest, exportedAt: new Date().toISOString() }, null, 2), "application/json");
+        showToast("تم تحميل ملخص الذكريات");
+      });
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+      neonHeart.addEventListener("click", () => { tapCount += 1; tapCountEl.textContent = String(tapCount); spawnHearts(12); playSoftChime(); });
+      musicBtn.addEventListener("click", () => { if (!voiceUnlocked) { voicePassInput.scrollIntoView({ behavior: "smooth", block: "center" }); voicePassInput.focus(); voiceErrorMsg.textContent = "اكتبي تاريخ ميلاد علي الأول"; return; } if (bgSong.paused) bgSong.play().catch(() => {}); else bgSong.pause(); });
+
+      const emojis = ["💖", "💙", "✨", "💘", "🩵"];
+      function spawnHearts(count) {
+        for (let i = 0; i < (count || 14); i++) {
+          const el = document.createElement("div"); el.className = "floating-heart"; el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          el.style.left = Math.random() * 100 + "vw"; el.style.fontSize = (18 + Math.random() * 18) + "px"; el.style.animationDuration = (3.2 + Math.random() * 2.5) + "s";
+          document.body.appendChild(el); setTimeout(() => el.remove(), 6000);
+        }
+      }
+      document.getElementById("celebrateBtn").addEventListener("click", () => spawnHearts(25));
+
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      document.getElementById("openDrawerBtn").addEventListener("click", () => drawerBackdrop.classList.add("open"));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => drawerBackdrop.classList.remove("open"));
+      drawerBackdrop.addEventListener("click", (e) => { if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open"); });
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => btn.addEventListener("click", () => { document.body.setAttribute("data-theme", btn.getAttribute("data-theme-btn")); showToast("تم تغيير الإضاءة"); }));
+      const songsSec = document.getElementById("songsSec");
+      document.getElementById("toggleSongsBtn").addEventListener("click", () => { songsSec.style.display = songsSec.style.display === "none" ? "block" : "none"; });
+      const toggleChimeBtn = document.getElementById("toggleChimeBtn");
+      toggleChimeBtn.addEventListener("click", () => { chimeEnabled = !chimeEnabled; toggleChimeBtn.textContent = "صوت نبض خفيف: " + (chimeEnabled ? "شغال" : "مقفول"); });
+      document.getElementById("relockBtn").addEventListener("click", () => { drawerBackdrop.classList.remove("open"); bgSong.pause(); passwordInput.value = ""; mainContent.style.display = "none"; lockScreen.classList.remove("hidden"); });
+
+      document.querySelectorAll("img[data-zoom]").forEach((img) => img.addEventListener("click", () => { lightboxImg.src = img.src; lightbox.classList.add("open"); }));
+      document.getElementById("lightboxClose").addEventListener("click", () => lightbox.classList.remove("open"));
+      lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") { lightbox.classList.remove("open"); pickerModal.classList.remove("open"); albumModal.classList.remove("open"); drawerBackdrop.classList.remove("open"); } });
+
+      window.addEventListener("scroll", () => { const h = document.documentElement, max = h.scrollHeight - h.clientHeight; scrollProgress.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%"; }, { passive: true });
+      const canvas = document.getElementById("starCanvas"), ctx = canvas.getContext("2d"); let stars = [];
+      function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; stars = Array.from({ length: Math.min(110, Math.floor((canvas.width * canvas.height) / 14000)) }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, r: 0.6 + Math.random() * 1.8, v: 0.15 + Math.random() * 0.45, a: 0.25 + Math.random() * 0.7 })); }
+      resizeCanvas(); window.addEventListener("resize", resizeCanvas);
+      function drawStars() { ctx.clearRect(0, 0, canvas.width, canvas.height); for (const s of stars) { s.y -= s.v; if (s.y < -4) { s.y = canvas.height + 4; s.x = Math.random() * canvas.width; } ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fillStyle = "rgba(245, 247, 255, " + s.a + ")"; ctx.fill(); } requestAnimationFrame(drawStars); }
+      drawStars();
+    })();
+  </script>
+</body>
+</html>
